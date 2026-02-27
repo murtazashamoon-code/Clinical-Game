@@ -1,0 +1,175 @@
+``html id="strepdx"
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnose the Patient — Strep Throat</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:linear-gradient(#1e3c72,#2a5298);
+  color:white;
+  text-align:center;
+  padding:20px;
+}
+
+#card{
+  background:rgba(0,0,0,0.35);
+  padding:20px;
+  border-radius:16px;
+  max-width:500px;
+  margin:auto;
+}
+
+button{
+  display:block;
+  width:100%;
+  padding:14px;
+  margin:10px 0;
+  font-size:16px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+#startScreen{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.9);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:28px;
+  z-index:10;
+}
+</style>
+</head>
+<body>
+
+<div id="startScreen">TAP TO START — DIAGNOSE THE PATIENT</div>
+
+<h2>🩺 Clinical Challenge</h2>
+
+<div id="card">
+  <h3 id="scenario"></h3>
+  <div id="options"></div>
+  <h3 id="status"></h3>
+</div>
+
+<script>
+// ===== GAME STATE =====
+let step = 0;
+let started = false;
+
+const startScreen = document.getElementById("startScreen");
+const scenarioEl = document.getElementById("scenario");
+const optionsEl = document.getElementById("options");
+const statusEl = document.getElementById("status");
+
+// ===== START =====
+function startGame(){
+  if(started) return;
+  started = true;
+  startScreen.style.display="none";
+  loadStep();
+}
+
+window.addEventListener("click", startGame);
+window.addEventListener("touchstart", startGame, {passive:true});
+
+// ===== STEPS DATA =====
+const steps = [
+
+{
+  text: "A 10-year-old boy presents with sore throat and fever for 2 days. What is your FIRST step?",
+  options: [
+    {t:"Start antibiotics immediately", correct:false},
+    {t:"Take focused throat history and examine", correct:true},
+    {t:"Order chest X-ray", correct:false},
+    {t:"Give cough syrup and discharge", correct:false}
+  ]
+},
+
+{
+  text: "You note tonsillar exudates and tender anterior cervical nodes. He ALSO has cough. What is best next step?",
+  options: [
+    {t:"Diagnose strep clinically and treat", correct:false},
+    {t:"Order Rapid Antigen Detection Test (RADT)", correct:true},
+    {t:"Start azithromycin immediately", correct:false},
+    {t:"No further testing needed", correct:false}
+  ]
+},
+
+{
+  text: "RADT returns POSITIVE for Group A Strep. What is the appropriate management?",
+  options: [
+    {t:"Give oral penicillin or amoxicillin", correct:true},
+    {t:"Give only paracetamol", correct:false},
+    {t:"Start broad-spectrum IV antibiotics", correct:false},
+    {t:"No treatment needed", correct:false}
+  ]
+},
+
+{
+  text: "Treatment started. What important counseling should you give?",
+  options: [
+    {t:"Stop antibiotics when symptoms improve", correct:false},
+    {t:"Complete full antibiotic course", correct:true},
+    {t:"Antibiotics optional", correct:false},
+    {t:"Return only if severe cough", correct:false}
+  ]
+}
+
+];
+
+// ===== LOAD STEP =====
+function loadStep(){
+  if(step >= steps.length){
+    winGame();
+    return;
+  }
+
+  const current = steps[step];
+  scenarioEl.textContent = current.text;
+  optionsEl.innerHTML = "";
+  statusEl.textContent = "";
+
+  current.options.forEach(opt=>{
+    const btn = document.createElement("button");
+    btn.textContent = opt.t;
+    btn.onclick = ()=>selectOption(opt.correct);
+    optionsEl.appendChild(btn);
+  });
+}
+
+// ===== SELECT =====
+function selectOption(correct){
+  if(!correct){
+    loseGame();
+    return;
+  }
+
+  step++;
+  loadStep();
+}
+
+// ===== END STATES =====
+function winGame(){
+  scenarioEl.textContent = "🏆 Correct! You successfully managed streptococcal pharyngitis.";
+  optionsEl.innerHTML = "";
+  statusEl.textContent = "Clinical reasoning: PASS";
+}
+
+function loseGame(){
+  scenarioEl.textContent = "❌ Incorrect decision — patient management failed.";
+  optionsEl.innerHTML = "";
+  statusEl.textContent = "Game Over — review strep throat guidelines.";
+}
+</script>
+
+</body>
+</html>
+```
